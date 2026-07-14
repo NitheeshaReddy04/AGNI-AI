@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AGNI-AI Dashboard</title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            background:#111827;
+            color:white;
+            padding:40px;
+        }
+
+        h1{
+            color:#ff4d4d;
+        }
+
+        .card{
+            background:#1f2937;
+            padding:20px;
+            margin-bottom:20px;
+            border-radius:10px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th,td{
+            padding:12px;
+            border-bottom:1px solid #333;
+            text-align:left;
+        }
+
+        th{
+            color:#ff8080;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>🔥 AGNI-AI Dashboard</h1>
+
+<div class="card">
+
+<h2>Latest Incident</h2>
+
+<div class="card">
+    <h2>🤖 AI Evacuation Guide</h2>
+    <p>{{ latest.ai_guide }}</p>
+</div>
+
+<p><b>Room:</b> {{ latest.room }}</p>
+
+<p><b>Smoke Level:</b> {{ latest.smoke_level }}</p>
+
+<p><b>Temperature:</b> {{ latest.temperature }} °C</p>
+
+<p><b>Flame:</b>
+{% if latest.flame==1 %}
+YES
+{% else %}
+NO
+{% endif %}
+</p>
+
+<p><b>Time:</b> {{ latest.timestamp }}</p>
+
+</div>
+
+<div class="card">
+
+<h2>Incident History</h2>
+
+<table>
+
+<tr>
+
+<th>ID</th>
+<th>Time</th>
+<th>Room</th>
+<th>Smoke</th>
+<th>Temp</th>
+<th>Flame</th>
+
+</tr>
+
+{% for row in incidents %}
+
+<tr>
+
+<td>{{ row[0] }}</td>
+
+<td>{{ row[1] }}</td>
+
+<td>{{ row[2] }}</td>
+
+<td>{{ row[3] }}</td>
+
+<td>{{ row[4] }}</td>
+
+<td>{{ row[5] }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<script>
+    setInterval(function () {
+        location.reload();
+    }, 2000);
+</script>
+
+</div>
+
+</body>
+
+</html>

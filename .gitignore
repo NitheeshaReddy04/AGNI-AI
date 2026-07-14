@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+agni_incidents.db
+
+.vscode/
+
+.env
