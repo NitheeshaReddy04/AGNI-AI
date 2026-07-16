@@ -1,26 +1,74 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>AGNI-AI Dashboard</title>
+    <title>🔥 AGNI-AI Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
 
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
         body{
-            font-family:Arial;
             background:#111827;
             color:white;
-            padding:40px;
+            font-family:Arial, Helvetica, sans-serif;
+            padding:30px;
         }
 
         h1{
+            margin-bottom:25px;
             color:#ff4d4d;
+        }
+
+        h2{
+            margin-bottom:15px;
+        }
+
+        .top-cards{
+            display:flex;
+            gap:20px;
+            margin-bottom:25px;
         }
 
         .card{
             background:#1f2937;
+            border-radius:12px;
             padding:20px;
-            margin-bottom:20px;
-            border-radius:10px;
+            box-shadow:0 4px 12px rgba(0,0,0,.25);
+        }
+
+        .status-card{
+            flex:1;
+            text-align:center;
+        }
+
+        .status-card h3{
+            margin-bottom:10px;
+        }
+
+        .badge{
+            display:inline-block;
+            padding:8px 15px;
+            border-radius:20px;
+            font-weight:bold;
+            color:white;
+        }
+
+        .high{
+            background:#e53935;
+        }
+
+        .medium{
+            background:#fb8c00;
+        }
+
+        .low{
+            background:#43a047;
         }
 
         table{
@@ -28,14 +76,21 @@
             border-collapse:collapse;
         }
 
-        th,td{
+        th{
+            background:#202b3d;
+            color:#ff8080;
+        }
+
+        td,th{
             padding:12px;
             border-bottom:1px solid #333;
             text-align:left;
         }
 
-        th{
-            color:#ff8080;
+        canvas{
+            background:white;
+            border-radius:10px;
+            padding:10px;
         }
 
     </style>
@@ -46,30 +101,78 @@
 
 <h1>🔥 AGNI-AI Dashboard</h1>
 
+<div class="top-cards">
+
+<div class="card status-card">
+<h3>🟢 System</h3>
+<p>ONLINE</p>
+</div>
+
+<div class="card status-card">
+<h3>📹 Camera</h3>
+<p>ACTIVE</p>
+</div>
+
+<div class="card status-card">
+<h3>🚨 Total Alerts</h3>
+<p>{{ incidents|length }}</p>
+</div>
+
+</div>
+
 <div class="card">
 
 <h2>Latest Incident</h2>
 
-<div class="card">
-    <h2>🤖 AI Evacuation Guide</h2>
-    <p>{{ latest.ai_guide }}</p>
-</div>
-
 <p><b>Room:</b> {{ latest.room }}</p>
+
+<p>
+
+<b>Severity:</b>
+
+{% if latest.severity=="High" %}
+
+<span class="badge high">🔴 HIGH</span>
+
+{% elif latest.severity=="Medium" %}
+
+<span class="badge medium">🟠 MEDIUM</span>
+
+{% else %}
+
+<span class="badge low">🟢 LOW</span>
+
+{% endif %}
+
+</p>
 
 <p><b>Smoke Level:</b> {{ latest.smoke_level }}</p>
 
 <p><b>Temperature:</b> {{ latest.temperature }} °C</p>
 
-<p><b>Flame:</b>
+<p>
+
+<b>Flame:</b>
+
 {% if latest.flame==1 %}
-YES
+
+🔥 YES
+
 {% else %}
-NO
+
+No
+
 {% endif %}
+
 </p>
 
 <p><b>Time:</b> {{ latest.timestamp }}</p>
+
+<hr style="margin:20px 0;">
+
+<h2>🤖 AI Evacuation Guide</h2>
+
+<p>{{ latest.ai_guide }}</p>
 
 </div>
 
@@ -87,6 +190,7 @@ NO
 <th>Smoke</th>
 <th>Temp</th>
 <th>Flame</th>
+<th>Severity</th>
 
 </tr>
 
@@ -104,7 +208,33 @@ NO
 
 <td>{{ row[4] }}</td>
 
-<td>{{ row[5] }}</td>
+<td>
+
+{% if row[5]==1 %}
+🔥 YES
+{% else %}
+No
+{% endif %}
+
+</td>
+
+<td>
+
+{% if row[6]=="High" %}
+
+<span class="badge high">🔴 HIGH</span>
+
+{% elif row[6]=="Medium" %}
+
+<span class="badge medium">🟠 MEDIUM</span>
+
+{% else %}
+
+<span class="badge low">🟢 LOW</span>
+
+{% endif %}
+
+</td>
 
 </tr>
 
@@ -112,14 +242,119 @@ NO
 
 </table>
 
-<script>
-    setInterval(function () {
-        location.reload();
-    }, 2000);
-</script>
+</div>
+   <div class="card">
+
+<h2>📊 Smoke Level Trend</h2>
+
+<canvas id="smokeChart"></canvas>
 
 </div>
 
-</body>
+<div class="card">
 
+<h2>🌡 Temperature Trend</h2>
+
+<canvas id="tempChart"></canvas>
+
+</div>
+
+<script>
+
+const smokeData = [
+{% for row in incidents %}
+{{ row[3] }},
+{% endfor %}
+];
+
+const tempData = [
+{% for row in incidents %}
+{{ row[4] }},
+{% endfor %}
+];
+
+const labels = [
+{% for row in incidents %}
+"{{ row[0] }}",
+{% endfor %}
+];
+
+// Smoke Chart
+new Chart(document.getElementById("smokeChart"), {
+    type: "line",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Smoke Level",
+            data: smokeData,
+            borderColor: "#ff4d4d",
+            backgroundColor: "rgba(255,77,77,0.15)",
+            tension: 0.3,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: {
+                    color: "white"
+                }
+            }
+        },
+        scales: {
+            x: {
+                ticks: { color: "white" }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: { color: "white" }
+            }
+        }
+    }
+});
+
+// Temperature Chart
+new Chart(document.getElementById("tempChart"), {
+    type: "line",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Temperature (°C)",
+            data: tempData,
+            borderColor: "#4da6ff",
+            backgroundColor: "rgba(77,166,255,0.15)",
+            tension: 0.3,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: {
+                    color: "white"
+                }
+            }
+        },
+        scales: {
+            x: {
+                ticks: { color: "white" }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: { color: "white" }
+            }
+        }
+    }
+});
+
+// Auto refresh every 5 seconds
+setTimeout(function () {
+    location.reload();
+}, 5000);
+
+  </script>
+
+  </body>
 </html>
